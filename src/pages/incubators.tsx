@@ -44,11 +44,17 @@ export const incubatorsPage = () => {
       </div>
       <span class="font-bold text-gray-900">SheLaunch <span class="gradient-text">AI</span></span>
     </a>
-    <div class="flex gap-4 text-sm">
+    <div class="hidden sm:flex gap-4 text-sm font-medium">
       <a href="/assessment" class="text-gray-500 hover:text-purple-700">Assessment</a>
       <a href="/funding" class="text-gray-500 hover:text-purple-700">Funding</a>
       <a href="/schemes" class="text-gray-500 hover:text-purple-700">Schemes</a>
       <a href="/mentor" class="text-gray-500 hover:text-purple-700">AI Mentor</a>
+    </div>
+    <div class="flex sm:hidden gap-3 text-sm font-medium">
+      <a href="/assessment" class="text-gray-600 hover:text-purple-600" title="Assessment"><i class="fas fa-chart-line"></i></a>
+      <a href="/funding" class="text-gray-600 hover:text-purple-600" title="Funding"><i class="fas fa-coins"></i></a>
+      <a href="/schemes" class="text-gray-600 hover:text-purple-600" title="Schemes"><i class="fas fa-landmark"></i></a>
+      <a href="/mentor" class="text-purple-600 font-bold" title="AI Mentor"><i class="fas fa-robot"></i></a>
     </div>
   </div>
 </nav>

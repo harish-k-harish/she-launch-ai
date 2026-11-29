@@ -68,11 +68,39 @@ export const homePage = () => `
         <a href="/mentor" class="text-gray-300 hover:text-white text-sm transition-colors">AI Mentor</a>
       </div>
       <div class="flex items-center gap-3">
-        <a href="/assessment" class="btn-primary px-5 py-2 rounded-full text-sm font-semibold">Get Started Free</a>
+        <a href="/assessment" class="hidden sm:inline-block btn-primary px-5 py-2 rounded-full text-sm font-semibold">Get Started Free</a>
+        <button id="mobileMenuBtn" aria-label="Toggle navigation menu" class="md:hidden text-gray-300 hover:text-white p-2 focus:outline-none" onclick="toggleMobileMenu()">
+          <i id="menuIcon" class="fas fa-bars text-xl"></i>
+        </button>
       </div>
     </div>
   </div>
+  <!-- Mobile dropdown menu -->
+  <div id="mobileMenu" class="hidden md:hidden bg-slate-900/95 border-b border-white/10 px-4 py-4 space-y-3">
+    <a href="/assessment" class="block text-gray-200 hover:text-pink-400 font-medium py-1">Readiness Check</a>
+    <a href="/funding" class="block text-gray-200 hover:text-pink-400 font-medium py-1">Funding Advisor</a>
+    <a href="/schemes" class="block text-gray-200 hover:text-pink-400 font-medium py-1">Government Schemes</a>
+    <a href="/incubators" class="block text-gray-200 hover:text-pink-400 font-medium py-1">Incubators</a>
+    <a href="/mentor" class="block text-gray-200 hover:text-pink-400 font-medium py-1">AI Mentor</a>
+    <a href="/assessment" class="block text-center btn-primary px-4 py-2 rounded-xl text-sm font-semibold mt-2">Get Started Free</a>
+  </div>
 </nav>
+
+<script>
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const icon = document.getElementById('menuIcon');
+  if (menu.classList.contains('hidden')) {
+    menu.classList.remove('hidden');
+    icon.classList.remove('fa-bars');
+    icon.classList.add('fa-times');
+  } else {
+    menu.classList.add('hidden');
+    icon.classList.remove('fa-times');
+    icon.classList.add('fa-bars');
+  }
+}
+</script>
 
 <!-- Hero Section -->
 <section class="gradient-hero min-h-screen flex items-center pt-16 relative overflow-hidden">
