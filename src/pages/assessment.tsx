@@ -33,12 +33,20 @@ export const assessmentPage = () => `
   .result-card { animation: slideUp 0.4s ease-out; }
   @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
   .strength-bar { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+  .print-only { display: none; }
+  @media print {
+    body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    nav, .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .result-card { box-shadow: none !important; border: 1px solid #e5e7eb !important; break-inside: avoid; }
+    #resultsSection { display: block !important; }
+  }
 </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
 
 <!-- Nav -->
-<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-50 no-print">
   <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
     <a href="/" class="flex items-center gap-2">
       <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
@@ -63,7 +71,7 @@ export const assessmentPage = () => `
 <div class="max-w-4xl mx-auto px-4 py-8">
 
   <!-- Header -->
-  <div class="text-center mb-8">
+  <div class="text-center mb-8 no-print">
     <div class="inline-flex items-center gap-2 bg-purple-50 border border-purple-100 rounded-full px-4 py-1.5 mb-3">
       <i class="fas fa-chart-line text-purple-600 text-xs"></i>
       <span class="text-purple-700 text-xs font-semibold">AI READINESS ENGINE · POWERED BY GEMINI</span>
@@ -73,7 +81,7 @@ export const assessmentPage = () => `
   </div>
 
   <!-- Progress -->
-  <div class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-gray-100">
+  <div class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-gray-100 no-print">
     <div class="flex items-center justify-between mb-2">
       <span class="text-sm font-semibold text-gray-700">Assessment Progress</span>
       <span class="text-sm text-gray-500" id="progressText">0 / 12 completed</span>
@@ -470,7 +478,32 @@ export const assessmentPage = () => `
 
   <!-- Results Section (Hidden initially) -->
   <div id="resultsSection" class="hidden">
+    <!-- Branded Print Header -->
+    <div class="print-only mb-6 pb-4 border-b-2 border-purple-600 flex items-center justify-between">
+      <div>
+        <div class="text-xl font-black text-gray-900">SheLaunch AI</div>
+        <div class="text-xs text-purple-700 font-semibold">Fueling Her Vision. Funding Her Venture.</div>
+      </div>
+      <div class="text-right text-xs text-gray-500">
+        <div>Startup Readiness Diagnostic</div>
+        <div id="printReportDate"></div>
+      </div>
+    </div>
+
     <div class="result-card bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100 no-print">
+        <span class="text-xs font-semibold uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+          <i class="fas fa-file-export mr-1"></i> Exportable Diagnostic Report
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="printReport()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer">
+            <i class="fas fa-file-pdf"></i> Print / Save PDF
+          </button>
+          <button onclick="downloadReport()" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer">
+            <i class="fas fa-download"></i> Download Report (.md)
+          </button>
+        </div>
+      </div>
       <div class="text-center mb-8">
         <div class="inline-flex items-center gap-2 bg-purple-50 border border-purple-100 rounded-full px-4 py-1.5 mb-4">
           <i class="fas fa-star text-purple-600 text-xs"></i>
@@ -517,7 +550,7 @@ export const assessmentPage = () => `
     </div>
     
     <!-- Action Buttons -->
-    <div class="flex flex-wrap justify-center gap-4 mt-8">
+    <div class="flex flex-wrap justify-center gap-4 mt-8 no-print">
       <a href="/funding" class="btn-primary text-white px-6 py-3 rounded-xl font-semibold inline-flex items-center gap-2">
         <i class="fas fa-seedling"></i> Get Funding Roadmap
       </a>
@@ -527,6 +560,9 @@ export const assessmentPage = () => `
       <a href="/mentor" class="bg-gray-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-700 transition-colors inline-flex items-center gap-2">
         <i class="fas fa-robot"></i> Talk to AI Mentor
       </a>
+      <button onclick="window.location.reload()" class="bg-white border border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors inline-flex items-center gap-2 cursor-pointer">
+        <i class="fas fa-redo"></i> Retake Assessment
+      </button>
     </div>
   </div>
   
@@ -535,6 +571,7 @@ export const assessmentPage = () => `
 <script>
 const formData = {};
 let answeredCount = 0;
+let latestReportData = null;
 
 function updateField(key, value) {
   if (value) {
@@ -719,15 +756,87 @@ function submitAssessment() {
     \`;
     
     // Set mentor insight after DOM is rendered
+    const insightText = 'Based on your ' + catInfo.cat + ' status with a score of ' + score + '/100, I recommend focusing on ' + (formData.challenge || 'market validation') + ' as your primary priority. In the ' + (formData.sector || 'tech') + ' sector, the most successful women founders at your stage applied to government grants first (no dilution), then incubators for market access, before approaching angel investors. Your 30-60 day roadmap above is designed to improve your readiness score by 15-20 points.';
+    const generatedAt = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+    const printDateEl = document.getElementById('printReportDate');
+    if (printDateEl) printDateEl.textContent = 'Generated on ' + generatedAt;
+
+    latestReportData = {
+      startup: startup,
+      founder: name,
+      sector: formData.sector || 'Startup',
+      stage: formData.stage || 'Not specified',
+      score: score,
+      category: catInfo.cat,
+      summary: catInfo.desc,
+      dims: dims,
+      strengths: strengths,
+      risks: risks,
+      roadmap: roadmap,
+      insight: insightText,
+      generatedAt: generatedAt
+    };
+
     setTimeout(() => {
       const insightEl = document.getElementById('mentorInsightText');
       if (insightEl) {
-        insightEl.textContent = '"Based on your ' + catInfo.cat + ' status with a score of ' + score + '/100, I recommend focusing on ' + (formData.challenge || 'market validation') + ' as your primary priority. In the ' + (formData.sector || 'tech') + ' sector, the most successful women founders at your stage applied to government grants first (no dilution), then incubators for market access, before approaching angel investors. Your 30-60 day roadmap above is designed to improve your readiness score by 15-20 points."';
+        insightEl.textContent = '"' + insightText + '"';
       }
     }, 100);
     
     window.scrollTo({ top: document.getElementById('resultsSection').offsetTop - 100, behavior: 'smooth' });
   }, 2500);
+}
+
+function printReport() {
+  window.print();
+}
+
+function downloadReport() {
+  if (!latestReportData) return;
+  const r = latestReportData;
+  const lines = [
+    '# SheLaunch AI - Startup Readiness Report',
+    '',
+    '**Startup:** ' + r.startup,
+    '**Founder:** ' + r.founder,
+    '**Sector:** ' + r.sector,
+    '**Stage:** ' + r.stage,
+    '**Generated:** ' + r.generatedAt,
+    '',
+    '---',
+    '',
+    '## Overall Readiness Score: ' + r.score + ' / 100 (' + r.category + ')',
+    r.summary,
+    '',
+    '## Pillar Breakdown',
+    r.dims.map(function(d) { return '- **' + d.label + ':** ' + d.val + '/100'; }).join('\\n'),
+    '',
+    '## Strength Areas',
+    r.strengths.map(function(s) { return '- ' + s; }).join('\\n'),
+    '',
+    '## Risk Factors',
+    r.risks.map(function(rk) { return '- ' + rk; }).join('\\n'),
+    '',
+    '## 30-60 Day Action Roadmap',
+    r.roadmap.map(function(a, idx) { return (idx + 1) + '. [' + a.priority + ' | ' + a.timeline + '] ' + a.action; }).join('\\n'),
+    '',
+    '## AI Mentor Insight',
+    '> ' + r.insight,
+    '',
+    '---',
+    'Generated by SheLaunch AI - Fueling Her Vision. Funding Her Venture.'
+  ];
+  const blob = new Blob([lines.join('\\n')], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = r.startup.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'startup';
+  a.href = url;
+  a.download = slug + '-readiness-report.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 </script>
 </body>
