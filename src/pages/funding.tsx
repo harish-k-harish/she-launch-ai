@@ -2,8 +2,8 @@ import { schemes } from '../data/schemes'
 import { incubators } from '../data/incubators'
 
 export const fundingPage = () => {
-  const schemesJson = JSON.stringify(schemes.slice(0, 10));
-  const incubatorsJson = JSON.stringify(incubators.slice(0, 10));
+  const schemesJson = JSON.stringify(schemes);
+  const incubatorsJson = JSON.stringify(incubators);
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -171,6 +171,72 @@ export const fundingPage = () => {
     <!-- Will be filled by JS -->
   </div>
 
+  <!-- Explore & Filter Funding Opportunities -->
+  <div id="fundingExplorer" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-filter text-green-600"></i> Explore & Filter Funding Options
+        </h2>
+        <p class="text-xs text-gray-500 mt-0.5">Search and filter curated government grants, schemes, and incubator funding programs by sector, stage, and funding model.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="explorerCount" class="text-xs font-semibold text-green-700 bg-green-50 border border-green-200 px-3 py-1 rounded-full">Loading...</span>
+        <button onclick="resetExplorerFilters()" class="text-xs font-semibold text-gray-500 hover:text-gray-800 px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer">
+          <i class="fas fa-undo mr-1"></i>Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-3 mb-5">
+      <div class="md:col-span-2 relative">
+        <i class="fas fa-search text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="f_search" oninput="applyFundingFilters()" class="form-input w-full rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-800" placeholder="Search scheme, incubator, ministry, or amount...">
+      </div>
+      <div>
+        <select id="f_sector" onchange="applyFundingFilters()" class="form-input w-full rounded-xl px-3 py-2.5 text-sm text-gray-800">
+          <option value="ALL">All Sectors</option>
+          <option value="Technology">Technology / SaaS</option>
+          <option value="HealthTech">HealthTech</option>
+          <option value="AgriTech">AgriTech / Agriculture</option>
+          <option value="CleanTech">CleanTech</option>
+          <option value="FinTech">FinTech</option>
+          <option value="Manufacturing">Manufacturing</option>
+          <option value="Social">Social Impact / Enterprise</option>
+          <option value="Deep Tech">Deep Tech / AI/ML</option>
+          <option value="Services">Services / Trade</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="f_type" onchange="applyFundingFilters()" class="form-input w-full rounded-xl px-2.5 py-2.5 text-xs text-gray-800">
+          <option value="ALL">All Types</option>
+          <option value="scheme">Grants & Schemes</option>
+          <option value="equity-free">Equity-Free Incubator</option>
+          <option value="equity-based">Equity / Optional</option>
+        </select>
+        <select id="f_stage" onchange="applyFundingFilters()" class="form-input w-full rounded-xl px-2.5 py-2.5 text-xs text-gray-800">
+          <option value="ALL">All Stages</option>
+          <option value="Idea">Idea</option>
+          <option value="MVP">MVP</option>
+          <option value="Revenue">Revenue</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-5">
+      <button onclick="quickSectorFilter('ALL')" data-qsector="ALL" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-green-600 text-white transition-colors cursor-pointer">All</button>
+      <button onclick="quickSectorFilter('Technology')" data-qsector="Technology" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer">Tech & SaaS</button>
+      <button onclick="quickSectorFilter('HealthTech')" data-qsector="HealthTech" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer">HealthTech</button>
+      <button onclick="quickSectorFilter('AgriTech')" data-qsector="AgriTech" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer">AgriTech</button>
+      <button onclick="quickSectorFilter('Manufacturing')" data-qsector="Manufacturing" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer">Manufacturing</button>
+      <button onclick="quickSectorFilter('Social')" data-qsector="Social" class="quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer">Social Impact</button>
+    </div>
+
+    <div id="explorerGrid" class="grid md:grid-cols-2 gap-4">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -204,26 +270,30 @@ function generateFundingPlan() {
 }
 
 function buildFundingPlan(profile) {
-  // RAG: Retrieve relevant schemes based on profile
-  const relevantSchemes = SCHEMES.filter(s => {
-    const stageMap = {
-      'Idea': ['Idea'], 'MVP': ['Idea', 'MVP'], 'Early Revenue': ['MVP', 'Revenue'], 'Growth': ['Revenue']
-    };
-    const validStages = stageMap[profile.stage] || ['Idea', 'MVP'];
-    const stageMatch = s.stage.some(st => validStages.includes(st));
-    const sectorMatch = s.sector.includes('All') || s.sector.some(sec => 
-      sec.toLowerCase().includes(profile.sector.split(' ')[0].toLowerCase())
-    );
-    return stageMatch;
-  }).slice(0, 4);
+  // RAG: Retrieve relevant schemes based on profile (prioritizing sector match)
+  const stageMap = {
+    'Idea': ['Idea'], 'MVP': ['Idea', 'MVP'], 'Early Revenue': ['MVP', 'Revenue'], 'Growth': ['Revenue']
+  };
+  const validStages = stageMap[profile.stage] || ['Idea', 'MVP'];
+  const sectorKeyword = profile.sector.split(' ')[0].toLowerCase();
+
+  const relevantSchemes = SCHEMES
+    .filter(s => s.stage.some(st => validStages.includes(st)))
+    .sort((a, b) => {
+      const aMatch = a.sector.some(sec => sec.toLowerCase().includes(sectorKeyword)) ? 1 : 0;
+      const bMatch = b.sector.some(sec => sec.toLowerCase().includes(sectorKeyword)) ? 1 : 0;
+      return bMatch - aMatch;
+    })
+    .slice(0, 4);
   
-  const relevantIncubators = INCUBATORS.filter(inc => {
-    const stageMap = {
-      'Idea': ['Idea'], 'MVP': ['Idea', 'MVP'], 'Early Revenue': ['MVP', 'Revenue'], 'Growth': ['Revenue']
-    };
-    const validStages = stageMap[profile.stage] || ['Idea', 'MVP'];
-    return inc.stage.some(s => validStages.includes(s));
-  }).slice(0, 3);
+  const relevantIncubators = INCUBATORS
+    .filter(inc => inc.stage.some(s => validStages.includes(s)))
+    .sort((a, b) => {
+      const aMatch = a.sector.some(sec => sec.toLowerCase().includes(sectorKeyword)) ? 1 : 0;
+      const bMatch = b.sector.some(sec => sec.toLowerCase().includes(sectorKeyword)) ? 1 : 0;
+      return bMatch - aMatch;
+    })
+    .slice(0, 3);
   
   // Determine funding pathway based on stage
   const pathways = {
@@ -397,6 +467,116 @@ function renderFundingPlan(profile, plan) {
     </div>
   \`;
 }
+
+function getAllFundingItems() {
+  const schemeItems = SCHEMES.map(function(s) {
+    return {
+      kind: 'scheme',
+      title: s.name,
+      subtitle: s.ministry + ' · ' + s.category,
+      amount: s.fundingAmount,
+      description: s.description,
+      sectors: s.sector,
+      stages: s.stage,
+      badge: 'Govt Scheme / Grant',
+      badgeClass: 'bg-green-100 text-green-700',
+      link: s.applicationLink,
+      womenOnly: false
+    };
+  });
+  const incubatorItems = INCUBATORS.map(function(inc) {
+    const isFree = inc.equityModel === 'Equity-Free';
+    return {
+      kind: isFree ? 'equity-free' : 'equity-based',
+      title: inc.name,
+      subtitle: inc.location + ' · ' + inc.duration,
+      amount: inc.fundingSupport,
+      description: inc.highlights.slice(0, 2).join(' · '),
+      sectors: inc.sector,
+      stages: inc.stage,
+      badge: inc.equityModel,
+      badgeClass: isFree ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-800',
+      link: inc.applicationLink,
+      womenOnly: !!inc.focusOnWomen
+    };
+  });
+  return schemeItems.concat(incubatorItems);
+}
+
+function quickSectorFilter(sector) {
+  document.getElementById('f_sector').value = sector;
+  document.querySelectorAll('.quick-sector-btn').forEach(function(btn) {
+    if (btn.getAttribute('data-qsector') === sector) {
+      btn.className = 'quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-green-600 text-white transition-colors cursor-pointer';
+    } else {
+      btn.className = 'quick-sector-btn px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors cursor-pointer';
+    }
+  });
+  applyFundingFilters();
+}
+
+function resetExplorerFilters() {
+  document.getElementById('f_search').value = '';
+  document.getElementById('f_type').value = 'ALL';
+  document.getElementById('f_stage').value = 'ALL';
+  quickSectorFilter('ALL');
+}
+
+function applyFundingFilters() {
+  const query = (document.getElementById('f_search').value || '').trim().toLowerCase();
+  const sector = document.getElementById('f_sector').value;
+  const type = document.getElementById('f_type').value;
+  const stage = document.getElementById('f_stage').value;
+
+  const filtered = getAllFundingItems().filter(function(item) {
+    if (type !== 'ALL' && item.kind !== type) return false;
+    if (stage !== 'ALL' && !item.stages.includes(stage)) return false;
+    if (sector !== 'ALL') {
+      const secLower = sector.toLowerCase();
+      const matchesSector = item.sectors.some(function(s) {
+        return s.toLowerCase() === 'all' || s.toLowerCase().includes(secLower) || secLower.includes(s.toLowerCase());
+      });
+      if (!matchesSector) return false;
+    }
+    if (query) {
+      const haystack = [item.title, item.subtitle, item.amount, item.description, item.sectors.join(' ')].join(' ').toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('explorerCount').textContent = filtered.length + ' options found';
+  const grid = document.getElementById('explorerGrid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="md:col-span-2 text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-gray-500 text-sm">No funding options match your current filters. Try clearing filters or searching another keyword.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(function(item) {
+    const sectorTags = item.sectors.slice(0, 3).map(function(s) {
+      return '<span class="text-[11px] px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">' + s + '</span>';
+    }).join('');
+    const womenTag = item.womenOnly ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-semibold">Women-Focused</span>' : '';
+    return '<div class="p-4 rounded-xl border border-gray-200 hover:border-green-400 transition-all bg-white flex flex-col justify-between gap-3">' +
+      '<div>' +
+        '<div class="flex items-start justify-between gap-2 mb-1.5">' +
+          '<h3 class="font-bold text-gray-900 text-sm leading-snug">' + item.title + '</h3>' +
+          '<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ' + item.badgeClass + '">' + item.badge + '</span>' +
+        '</div>' +
+        '<div class="text-xs text-gray-500 mb-2">' + item.subtitle + '</div>' +
+        '<p class="text-xs text-gray-600 mb-2.5">' + item.description + '</p>' +
+        '<div class="flex flex-wrap gap-1.5 mb-1">' + sectorTags + womenTag + '</div>' +
+      '</div>' +
+      '<div class="flex items-center justify-between pt-2.5 border-t border-gray-100">' +
+        '<span class="text-xs font-bold text-green-700">' + item.amount + '</span>' +
+        '<a href="' + item.link + '" target="_blank" class="text-xs font-semibold text-green-600 hover:text-green-800 inline-flex items-center gap-1">Apply <i class="fas fa-arrow-right text-[10px]"></i></a>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', applyFundingFilters);
 </script>
 </body>
 </html>
