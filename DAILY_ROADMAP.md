@@ -7,7 +7,7 @@ This file tracks automated daily tasks for the GitHub streak.
 - [x] Day 3: UI & Accessibility Polish (Mobile responsiveness & navigation accessibility enhancements)
 - [x] Day 4: Readiness Check Report Export (Print/PDF export feature for assessment results)
 - [x] Day 5: Funding Advisor Filters (Search and sector filtering for schemes and funding options)
-- [ ] Day 6: Government Scheme Eligibility Checker (Interactive eligibility questionnaire)
+- [x] Day 6: Government Scheme Eligibility Checker (Interactive eligibility questionnaire)
 - [ ] Day 7: AI Mentor Persistence (Session storage / local cache for mentor conversations)
 - [ ] Day 8: Incubators Directory Enhancements (Location/state tags and instant filter)
 - [ ] Day 9: GitHub Actions CI/CD Pipeline (Automated typecheck and build workflow)
