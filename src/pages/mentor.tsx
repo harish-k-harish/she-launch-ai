@@ -70,9 +70,15 @@ export const mentorPage = () => `
       </div>
       <h1 class="text-2xl font-black text-gray-900">AI Startup <span class="gradient-text">Mentor</span></h1>
     </div>
-    <button onclick="clearChat()" class="text-gray-400 hover:text-red-500 transition-colors text-xs border border-gray-200 px-3 py-1.5 rounded-lg hover:border-red-200">
-      <i class="fas fa-trash-alt mr-1"></i> Clear Chat
-    </button>
+    <div class="flex items-center gap-2">
+      <span id="persistenceBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 bg-purple-50 border border-purple-100 px-2.5 py-1.5 rounded-lg">
+        <i class="fas fa-database text-[11px]"></i>
+        <span id="persistenceStatus">Auto-saved locally</span>
+      </span>
+      <button onclick="clearChat()" class="text-gray-400 hover:text-red-500 transition-colors text-xs border border-gray-200 px-3 py-1.5 rounded-lg hover:border-red-200 cursor-pointer">
+        <i class="fas fa-trash-alt mr-1"></i> Clear Chat
+      </button>
+    </div>
   </div>
 
   <div class="flex gap-4 flex-1">
@@ -153,7 +159,7 @@ export const mentorPage = () => `
         <div class="space-y-2 text-xs">
           <div>
             <label class="text-gray-400 block mb-0.5">STARTUP STAGE</label>
-            <select id="ctxStage" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
+            <select id="ctxStage" onchange="saveContext()" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
               <option>Idea Stage</option>
               <option selected>MVP Stage</option>
               <option>Early Revenue</option>
@@ -162,7 +168,7 @@ export const mentorPage = () => `
           </div>
           <div>
             <label class="text-gray-400 block mb-0.5">SECTOR</label>
-            <select id="ctxSector" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
+            <select id="ctxSector" onchange="saveContext()" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
               <option>Technology / SaaS</option>
               <option>FinTech</option>
               <option>HealthTech</option>
@@ -173,7 +179,7 @@ export const mentorPage = () => `
           </div>
           <div>
             <label class="text-gray-400 block mb-0.5">CHALLENGE</label>
-            <select id="ctxChallenge" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
+            <select id="ctxChallenge" onchange="saveContext()" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
               <option>Finding funding</option>
               <option>Product development</option>
               <option>Customer acquisition</option>
@@ -234,6 +240,8 @@ export const mentorPage = () => `
 </div>
 
 <script>
+const STORAGE_KEY_HISTORY = 'shelaunch_mentor_history_v1';
+const STORAGE_KEY_CONTEXT = 'shelaunch_mentor_context_v1';
 const conversationHistory = [];
 let uploadedFileContent = '';
 let uploadedFileName = '';
@@ -804,7 +812,7 @@ The founders who succeed fastest are those who separate **assumptions from facts
   return response;
 }
 
-function addMessage(role, content, isLoading = false) {
+function addMessage(role, content, isLoading = false, timestampLabel = 'Just now') {
   const chatMessages = document.getElementById('chatMessages');
   const msgDiv = document.createElement('div');
   msgDiv.className = 'msg-enter';
@@ -816,7 +824,7 @@ function addMessage(role, content, isLoading = false) {
           <div class="msg-user text-white rounded-2xl rounded-tr-none p-4">
             <p class="text-sm">\${escapeHtml(content)}</p>
           </div>
-          <div class="text-xs text-gray-400 mt-1 text-right mr-1">You · Just now</div>
+          <div class="text-xs text-gray-400 mt-1 text-right mr-1">You · \${escapeHtml(timestampLabel)}</div>
         </div>
         <div class="w-9 h-9 rounded-xl bg-gray-200 flex items-center justify-center flex-shrink-0">
           <i class="fas fa-user text-gray-500 text-sm"></i>
@@ -851,7 +859,7 @@ function addMessage(role, content, isLoading = false) {
           <div class="msg-ai rounded-2xl rounded-tl-none p-4 max-w-2xl">
             <div class="text-sm text-gray-700 leading-relaxed prose-like">\${formattedContent}</div>
           </div>
-          <div class="text-xs text-gray-400 mt-1 ml-1">SheLaunch AI Mentor · Just now</div>
+          <div class="text-xs text-gray-400 mt-1 ml-1">SheLaunch AI Mentor · \${escapeHtml(timestampLabel)}</div>
         </div>
       </div>
     \`;
@@ -909,8 +917,10 @@ async function sendMessage() {
   addMessage('ai', response);
   
   document.getElementById('sendBtn').disabled = false;
-  conversationHistory.push({ role: 'user', content: message });
-  conversationHistory.push({ role: 'assistant', content: response });
+  const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  conversationHistory.push({ role: 'user', content: message, timestamp: nowLabel });
+  conversationHistory.push({ role: 'assistant', content: response, timestamp: nowLabel });
+  saveConversation();
 }
 
 function sendQuick(btn) {
@@ -955,9 +965,68 @@ function clearChat() {
     document.getElementById('quickSuggestions').style.display = '';
     conversationHistory.length = 0;
     uploadedFileContent = '';
+    try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+    updatePersistenceStatus();
     addMessage('ai', \`Chat cleared! I\\'m ready for a fresh conversation. What would you like to work on? 🚀\`);
   }
 }
+
+function updatePersistenceStatus() {
+  const statusEl = document.getElementById('persistenceStatus');
+  if (!statusEl) return;
+  if (conversationHistory.length > 0) {
+    statusEl.textContent = 'Saved locally (' + conversationHistory.length + ' msgs)';
+  } else {
+    statusEl.textContent = 'Auto-saved locally';
+  }
+}
+
+function saveConversation() {
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(conversationHistory.slice(-50)));
+  } catch (e) {}
+  updatePersistenceStatus();
+}
+
+function saveContext() {
+  try {
+    const ctx = {
+      stage: document.getElementById('ctxStage').value,
+      sector: document.getElementById('ctxSector').value,
+      challenge: document.getElementById('ctxChallenge').value
+    };
+    localStorage.setItem(STORAGE_KEY_CONTEXT, JSON.stringify(ctx));
+  } catch (e) {}
+}
+
+function restoreMentorSession() {
+  try {
+    const savedCtxRaw = localStorage.getItem(STORAGE_KEY_CONTEXT);
+    if (savedCtxRaw) {
+      const ctx = JSON.parse(savedCtxRaw);
+      if (ctx.stage) document.getElementById('ctxStage').value = ctx.stage;
+      if (ctx.sector) document.getElementById('ctxSector').value = ctx.sector;
+      if (ctx.challenge) document.getElementById('ctxChallenge').value = ctx.challenge;
+    }
+
+    const savedHistRaw = localStorage.getItem(STORAGE_KEY_HISTORY);
+    if (savedHistRaw) {
+      const saved = JSON.parse(savedHistRaw);
+      if (Array.isArray(saved) && saved.length > 0) {
+        document.getElementById('quickSuggestions').style.display = 'none';
+        saved.forEach(function(item) {
+          if (item && (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string') {
+            conversationHistory.push(item);
+            addMessage(item.role === 'user' ? 'user' : 'ai', item.content, false, item.timestamp || 'Saved');
+          }
+        });
+      }
+    }
+  } catch (e) {}
+  updatePersistenceStatus();
+}
+
+document.addEventListener('DOMContentLoaded', restoreMentorSession);
 </script>
 </body>
 </html>
