@@ -142,7 +142,23 @@ export const incubatorsPage = () => {
       </div>
       <div class="ml-auto">
         <div class="text-xs text-gray-500 font-semibold mb-2">SEARCH</div>
-        <input type="text" class="search-input border-2 border-gray-200 rounded-xl px-4 py-1.5 text-sm text-gray-800" placeholder="Search incubators..." id="searchInput" oninput="filterIncubators()">
+        <input type="text" class="search-input border-2 border-gray-200 rounded-xl px-4 py-1.5 text-sm text-gray-800" placeholder="Search incubators, cities, sectors..." id="searchInput" oninput="filterIncubators()">
+      </div>
+    </div>
+    <div class="mt-4 pt-4 border-t border-gray-100">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs text-gray-500 font-semibold"><i class="fas fa-map-marker-alt text-orange-500 mr-1"></i> LOCATION / STATE HUB</div>
+        <button onclick="resetIncubatorFilters()" class="text-xs text-purple-600 hover:text-purple-800 font-semibold cursor-pointer">Reset Filters</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="filter-btn active px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="all" onclick="setFilter('location','all',this)">All Locations</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Pan-India" onclick="setFilter('location','Pan-India',this)">Pan-India / Virtual</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Hyderabad" onclick="setFilter('location','Hyderabad',this)">Telangana (Hyderabad)</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Bangalore" onclick="setFilter('location','Bangalore',this)">Karnataka (Bangalore)</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Ahmedabad" onclick="setFilter('location','Ahmedabad',this)">Gujarat (Ahmedabad)</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Mumbai" onclick="setFilter('location','Mumbai',this)">Maharashtra (Mumbai)</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Chennai" onclick="setFilter('location','Chennai',this)">Tamil Nadu (Chennai)</button>
+        <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold" data-filter="location" data-val="Uttar Pradesh" onclick="setFilter('location','Uttar Pradesh',this)">Uttar Pradesh</button>
       </div>
     </div>
   </div>
@@ -165,7 +181,7 @@ export const incubatorsPage = () => {
 
 <script>
 const INCUBATORS = ${incubatorsJson};
-let filters = { equity: 'all', women: 'all' };
+let filters = { equity: 'all', women: 'all', location: 'all' };
 let searchQuery = '';
 let matchScores = {};
 
@@ -179,8 +195,46 @@ function toggleMatchForm() {
 function setFilter(type, val, el) {
   filters[type] = val;
   document.querySelectorAll('[data-filter="' + type + '"]').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
+  if (el) {
+    el.classList.add('active');
+  } else {
+    const matchBtn = document.querySelector('[data-filter="' + type + '"][data-val="' + val + '"]');
+    if (matchBtn) matchBtn.classList.add('active');
+  }
   filterIncubators();
+}
+
+function getLocationTags(location) {
+  const tags = [];
+  const loc = location.toLowerCase();
+  if (loc.includes('pan-india') || loc.includes('virtual') || loc.includes('hybrid')) tags.push('Pan-India');
+  if (loc.includes('hyderabad') || loc.includes('telangana')) tags.push('Telangana');
+  if (loc.includes('bangalore') || loc.includes('karnataka')) tags.push('Karnataka');
+  if (loc.includes('ahmedabad') || loc.includes('gujarat')) tags.push('Gujarat');
+  if (loc.includes('mumbai') || loc.includes('maharashtra')) tags.push('Maharashtra');
+  if (loc.includes('chennai')) tags.push('Tamil Nadu');
+  if (loc.includes('uttar pradesh')) tags.push('Uttar Pradesh');
+  return tags;
+}
+
+function resetIncubatorFilters() {
+  document.getElementById('searchInput').value = '';
+  setFilter('equity', 'all');
+  setFilter('women', 'all');
+  setFilter('location', 'all');
+}
+
+function setLocationFromTag(tag) {
+  const map = {
+    'Pan-India': 'Pan-India',
+    'Telangana': 'Hyderabad',
+    'Karnataka': 'Bangalore',
+    'Gujarat': 'Ahmedabad',
+    'Maharashtra': 'Mumbai',
+    'Tamil Nadu': 'Chennai',
+    'Uttar Pradesh': 'Uttar Pradesh'
+  };
+  setFilter('location', map[tag] || 'all');
 }
 
 function runAIMatch() {
@@ -210,11 +264,16 @@ function filterIncubators() {
   let filtered = INCUBATORS.filter(inc => {
     const equityMatch = filters.equity === 'all' || inc.equityModel === filters.equity;
     const womenMatch = filters.women === 'all' || (filters.women === 'true' && inc.focusOnWomen);
+    const locLower = inc.location.toLowerCase();
+    const locationMatch = filters.location === 'all' ||
+      (filters.location === 'Pan-India'
+        ? (locLower.includes('pan-india') || locLower.includes('virtual') || locLower.includes('hybrid'))
+        : locLower.includes(filters.location.toLowerCase()));
     const searchMatch = !searchQuery ||
       inc.name.toLowerCase().includes(searchQuery) ||
       inc.location.toLowerCase().includes(searchQuery) ||
       inc.sector.some(s => s.toLowerCase().includes(searchQuery));
-    return equityMatch && womenMatch && searchMatch;
+    return equityMatch && womenMatch && locationMatch && searchMatch;
   });
   
   // Sort by match score if available
@@ -244,6 +303,9 @@ function renderIncubator(inc) {
   const sectorHtml = inc.sector.slice(0,3).map(s => '<span class="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">' + s + '</span>').join(' ');
   const highlightsHtml = inc.highlights.slice(0,3).map(h => '<li class="flex items-start gap-1.5 text-xs text-gray-600"><i class="fas fa-check text-green-500 text-xs mt-0.5 flex-shrink-0"></i>' + h + '</li>').join('');
   const stageHtml = inc.stage.map(s => '<span class="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full">' + s + '</span>').join(' ');
+  const locTagsHtml = getLocationTags(inc.location).map(t =>
+    '<button onclick="setLocationFromTag(\\'' + t + '\\')" class="bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-colors cursor-pointer">' + t + '</button>'
+  ).join(' ');
   
   return \`
     <div class="incubator-card bg-white rounded-2xl overflow-hidden">
@@ -275,9 +337,10 @@ function renderIncubator(inc) {
         </div>
         
         <h3 class="font-bold text-gray-900 text-base mb-0.5">\${inc.name}</h3>
-        <div class="flex items-center gap-2 text-gray-500 text-xs mb-3">
-          <i class="fas fa-map-marker-alt text-gray-400"></i>
+        <div class="flex flex-wrap items-center gap-1.5 text-gray-500 text-xs mb-3">
+          <i class="fas fa-map-marker-alt text-orange-500"></i>
           <span>\${inc.location}</span>
+          \${locTagsHtml}
         </div>
         
         <div class="flex flex-wrap gap-1 mb-3">
