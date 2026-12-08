@@ -8,6 +8,7 @@ import { fundingPage } from './pages/funding'
 import { mentorPage } from './pages/mentor'
 import { schemes } from './data/schemes'
 import { incubators } from './data/incubators'
+import { calculateAssessmentScore, getAssessmentCategory, getNextStepRoute } from './lib/scoring'
 
 const app = new Hono()
 
@@ -97,48 +98,8 @@ app.get('/api/incubators', (c) => {
 app.post('/api/assessment', async (c) => {
   const body = await c.req.json()
 
-  const weights: Record<string, Record<string, number>> = {
-    stage: { 'Idea Stage': 10, 'MVP Stage': 20, 'Early Revenue': 30, 'Growth Stage': 40 },
-    marketValidation: {
-      'No validation yet': 0,
-      'Surveys & interviews done': 8,
-      'Pilot with paying customers': 15,
-      'Established customer base': 20
-    },
-    teamExpertise: { 'Beginner': 2, 'Intermediate': 5, 'Expert': 8, 'Industry Leader': 10 },
-    revenue: {
-      'Pre-revenue': 0,
-      'Under ₹1 Lakh/month': 5,
-      '₹1–5 Lakhs/month': 10,
-      '₹5–20 Lakhs/month': 13,
-      '₹20L+ /month': 15
-    },
-    differentiation: {
-      'No clear differentiation': 0,
-      'Minor improvements on existing': 3,
-      'Unique approach / niche focus': 6,
-      'Deep tech / patent / IP': 10
-    },
-    financials: {
-      'No projections': 0,
-      'Basic P&L estimates': 1,
-      '3-year projection': 3,
-      'Full investor-grade deck': 5
-    }
-  }
-
-  let score = 0
-  Object.entries(weights).forEach(([key, vals]) => {
-    if (body[key] && vals[body[key]] !== undefined) {
-      score += vals[body[key]]
-    }
-  })
-  score = Math.min(score, 100)
-
-  let category = 'Early Stage'
-  if (score >= 75) category = 'Investment Ready'
-  else if (score >= 55) category = 'Growth Ready'
-  else if (score >= 30) category = 'Emerging Startup'
+  const score = calculateAssessmentScore(body)
+  const category = getAssessmentCategory(score)
 
   // Match relevant schemes
   const relevantSchemes = schemes.filter(s => {
@@ -159,7 +120,7 @@ app.post('/api/assessment', async (c) => {
       category,
       profile: body,
       recommendedSchemes: relevantSchemes,
-      nextStep: score < 50 ? '/schemes' : score < 75 ? '/incubators' : '/funding'
+      nextStep: getNextStepRoute(score)
     }
   })
 })
