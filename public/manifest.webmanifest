@@ -1,0 +1,46 @@
+{
+  "name": "SheLaunch AI – Startup Growth Platform for Women",
+  "short_name": "SheLaunch AI",
+  "description": "Fueling Her Vision. Funding Her Venture. AI-powered startup readiness diagnostics, funding roadmaps, scheme discovery, incubators, and 24/7 AI mentorship.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1a0533",
+  "theme_color": "#7c3aed",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Readiness Check",
+      "short_name": "Assessment",
+      "url": "/assessment",
+      "description": "Evaluate startup readiness across 5 core pillars"
+    },
+    {
+      "name": "Funding Advisor",
+      "short_name": "Funding",
+      "url": "/funding",
+      "description": "Generate personalized funding milestones"
+    },
+    {
+      "name": "Govt Schemes",
+      "short_name": "Schemes",
+      "url": "/schemes",
+      "description": "Check eligibility for women entrepreneur schemes"
+    },
+    {
+      "name": "AI Mentor",
+      "short_name": "Mentor",
+      "url": "/mentor",
+      "description": "Chat with your 24/7 AI startup mentor"
+    }
+  ]
+}

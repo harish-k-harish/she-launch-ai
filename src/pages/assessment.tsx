@@ -1,3 +1,5 @@
+import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
+
 export const assessmentPage = () => `
 <!DOCTYPE html>
 <html lang="en">
@@ -7,7 +9,7 @@ export const assessmentPage = () => `
 <title>Startup Readiness Assessment – SheLaunch AI</title>
 <meta name="description" content="Evaluate your venture readiness across team, traction, market, product, and financials with instant AI scoring.">
 <meta name="theme-color" content="#7c3aed">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
 <meta property="og:title" content="Startup Readiness Assessment – SheLaunch AI">
 <meta property="og:description" content="Instant 5-pillar startup readiness diagnostic and personalized gap analysis.">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -839,6 +841,7 @@ function downloadReport() {
   URL.revokeObjectURL(url);
 }
 </script>
+${PWA_SW_SCRIPT}
 </body>
 </html>
 `;

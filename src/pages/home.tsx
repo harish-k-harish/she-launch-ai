@@ -1,3 +1,5 @@
+import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
+
 export const homePage = () => `
 <!DOCTYPE html>
 <html lang="en">
@@ -8,7 +10,7 @@ export const homePage = () => `
 <meta name="description" content="AI-powered startup readiness diagnostics, investor matchmaking, government scheme eligibility, and 24/7 strategic mentorship for women entrepreneurs.">
 <meta name="keywords" content="women entrepreneurs, startup funding, AI mentor, startup readiness, grants for women, incubators, pitch deck review">
 <meta name="theme-color" content="#7c3aed">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
 
 <!-- OpenGraph / Facebook -->
 <meta property="og:type" content="website">
@@ -488,6 +490,7 @@ function toggleMobileMenu() {
   </div>
 </footer>
 
+${PWA_SW_SCRIPT}
 </body>
 </html>
 `;

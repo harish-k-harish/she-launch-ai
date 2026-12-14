@@ -1,5 +1,6 @@
 import { schemes } from '../data/schemes'
 import { incubators } from '../data/incubators'
+import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
 
 export const fundingPage = () => {
   const schemesJson = JSON.stringify(schemes);
@@ -13,7 +14,7 @@ export const fundingPage = () => {
 <title>Funding Pathway Advisor – SheLaunch AI</title>
 <meta name="description" content="Personalized funding roadmap generator: grants, angel networks, seed funding, and VC matching for women founders.">
 <meta name="theme-color" content="#059669">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
 <meta property="og:title" content="Funding Pathway Advisor – SheLaunch AI">
 <meta property="og:description" content="Get tailored funding milestones and investor recommendations.">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -578,6 +579,7 @@ function applyFundingFilters() {
 
 document.addEventListener('DOMContentLoaded', applyFundingFilters);
 </script>
+${PWA_SW_SCRIPT}
 </body>
 </html>
 `;

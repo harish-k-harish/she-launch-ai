@@ -1,4 +1,5 @@
 import { incubators } from '../data/incubators'
+import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
 
 export const incubatorsPage = () => {
   const incubatorsJson = JSON.stringify(incubators);
@@ -11,7 +12,7 @@ export const incubatorsPage = () => {
 <title>Incubator Aggregator – SheLaunch AI</title>
 <meta name="description" content="Discover top incubator programs, equity-free grants, and accelerators supporting women founders.">
 <meta name="theme-color" content="#f97316">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
 <meta property="og:title" content="Incubator Aggregator – SheLaunch AI">
 <meta property="og:description" content="Match with premier incubators, cohorts, and accelerator networks.">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -391,6 +392,7 @@ function renderIncubator(inc) {
 
 filterIncubators();
 </script>
+${PWA_SW_SCRIPT}
 </body>
 </html>
 `;

@@ -1,4 +1,5 @@
 import { schemes } from '../data/schemes'
+import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
 
 export const schemesPage = () => {
   const schemesJson = JSON.stringify(schemes);
@@ -11,7 +12,7 @@ export const schemesPage = () => {
 <title>Government Schemes – SheLaunch AI</title>
 <meta name="description" content="Explore central and state government schemes, grants, and subsidies tailored for women-led startups in India.">
 <meta name="theme-color" content="#7c3aed">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
 <meta property="og:title" content="Government Schemes Aggregator – SheLaunch AI">
 <meta property="og:description" content="Instant search & eligibility overview for women entrepreneur schemes.">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -452,6 +453,7 @@ function clearEligibilityCheck() {
 // Initial render
 filterSchemes();
 </script>
+${PWA_SW_SCRIPT}
 </body>
 </html>
 `;
