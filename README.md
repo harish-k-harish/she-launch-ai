@@ -1,6 +1,10 @@
 # SheLaunch AI 🚀
 ### *Fueling Her Vision. Funding Her Venture.*
 
+[![CI Build & Typecheck](https://github.com/harish-k-harish/she-launch-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/harish-k-harish/she-launch-ai/actions/workflows/ci.yml)
+[![Tests: Vitest](https://img.shields.io/badge/Tests-Vitest%2011%20Passing-6E9F18.svg)](tests/)
+[![PWA: Ready](https://img.shields.io/badge/PWA-Installable%20%26%20Offline%20Ready-7c3aed.svg)](public/manifest.webmanifest)
+[![TypeScript: Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg)](tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 [![Framework: Hono](https://img.shields.io/badge/Framework-Hono-E36002.svg)](https://hono.dev/)
 [![Bundler: Vite](https://img.shields.io/badge/Bundler-Vite-646CFF.svg)](https://vitejs.dev/)
@@ -133,6 +137,19 @@ codesangram-main/
 5. Preview edge build locally:
    ```bash
    npm run preview
+   ```
+
+6. Run typechecks and unit tests:
+   ```bash
+   npm run typecheck && npm test
+   ```
+
+### Cloudflare Pages Deployment
+
+1. Copy `.env.example` to `.dev.vars` (for local Wrangler preview) or add `GEMINI_API_KEY` in **Cloudflare Pages → Settings → Environment Variables**.
+2. Deploy to Cloudflare Pages (`she-launch-ai`):
+   ```bash
+   npm run deploy
    ```
 
 ---

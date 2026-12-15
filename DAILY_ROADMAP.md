@@ -13,4 +13,19 @@ This file tracks automated daily tasks for the GitHub streak.
 - [x] Day 9: GitHub Actions CI/CD Pipeline (Automated typecheck and build workflow)
 - [x] Day 10: Component & Logic Unit Tests (Vitest setup and test suite for score calculations)
 - [x] Day 11: Progressive Web App Support (PWA manifest, offline readiness configs)
-- [ ] Day 12: Deployment Configuration & Production Badges
+- [x] Day 12: Deployment Configuration & Production Badges
+
+## Phase 2: Growth & Intelligence Enhancements (Days 13–24)
+
+- [ ] Day 13: SEO & Crawler Support (robots.txt, sitemap.xml route, canonical URLs)
+- [ ] Day 14: Assessment Score History & Trend Comparison (localStorage history in assessment.tsx)
+- [ ] Day 15: Funding Calculator & Runway Estimator (burn-rate and dilution calculator in funding.tsx)
+- [ ] Day 16: Scheme Bookmarking & Application Tracker (save/track schemes in schemes.tsx)
+- [ ] Day 17: Incubator Comparison Matrix (side-by-side compare drawer in incubators.tsx)
+- [ ] Day 18: AI Mentor Export & Prompt Templates (Markdown chat export and role templates in mentor.tsx)
+- [ ] Day 19: Backend Validation & Error Handling (structured JSON validation and 400/404/500 handlers)
+- [ ] Day 20: Live Gemini API Integration Helper (src/lib/gemini.ts client with graceful fallback + tests)
+- [ ] Day 21: Pitch Deck & Investor Data Room Checklist (interactive checklist widget)
+- [ ] Day 22: Shared Layout Helper & Theme Polish (extract shared navbar/footer helper in src/lib/layout.ts)
+- [ ] Day 23: Full API & Route Integration Test Suite (Vitest coverage across all API endpoints & pages)
+- [ ] Day 24: v2.0 Release Notes & Changelog (CHANGELOG.md and final README architecture refresh)
