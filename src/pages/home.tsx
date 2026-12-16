@@ -1,4 +1,5 @@
 import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
+import { seoHeadTags } from '../lib/seo'
 
 export const homePage = () => `
 <!DOCTYPE html>
@@ -10,7 +11,7 @@ export const homePage = () => `
 <meta name="description" content="AI-powered startup readiness diagnostics, investor matchmaking, government scheme eligibility, and 24/7 strategic mentorship for women entrepreneurs.">
 <meta name="keywords" content="women entrepreneurs, startup funding, AI mentor, startup readiness, grants for women, incubators, pitch deck review">
 <meta name="theme-color" content="#7c3aed">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}${seoHeadTags('/')}
 
 <!-- OpenGraph / Facebook -->
 <meta property="og:type" content="website">

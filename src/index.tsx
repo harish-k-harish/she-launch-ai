@@ -9,6 +9,7 @@ import { mentorPage } from './pages/mentor'
 import { schemes } from './data/schemes'
 import { incubators } from './data/incubators'
 import { calculateAssessmentScore, getAssessmentCategory, getNextStepRoute } from './lib/scoring'
+import { buildSitemapXml, resolveSiteOrigin } from './lib/seo'
 
 const app = new Hono()
 
@@ -21,6 +22,14 @@ app.get('/schemes', (c) => c.html(schemesPage()))
 app.get('/incubators', (c) => c.html(incubatorsPage()))
 app.get('/funding', (c) => c.html(fundingPage()))
 app.get('/mentor', (c) => c.html(mentorPage()))
+
+// SEO Sitemap
+app.get('/sitemap.xml', (c) => {
+  const origin = resolveSiteOrigin(c.req.url)
+  return c.body(buildSitemapXml(origin), 200, {
+    'Content-Type': 'application/xml; charset=utf-8'
+  })
+})
 
 // API Endpoints
 

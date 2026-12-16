@@ -1,4 +1,5 @@
 import { PWA_HEAD_TAGS, PWA_SW_SCRIPT } from '../lib/pwa'
+import { seoHeadTags } from '../lib/seo'
 
 export const mentorPage = () => `
 <!DOCTYPE html>
@@ -9,7 +10,7 @@ export const mentorPage = () => `
 <title>AI Mentor – SheLaunch AI</title>
 <meta name="description" content="24/7 strategic AI advisor for pitch deck reviews, business model validation, and growth strategy.">
 <meta name="theme-color" content="#7c3aed">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">${PWA_HEAD_TAGS}${seoHeadTags('/mentor')}
 <meta property="og:title" content="AI Mentor – SheLaunch AI">
 <meta property="og:description" content="Intelligent startup mentor and pitch deck analyzer powered by Gemini AI.">
 <script src="https://cdn.tailwindcss.com"></script>

@@ -17,7 +17,7 @@ This file tracks automated daily tasks for the GitHub streak.
 
 ## Phase 2: Growth & Intelligence Enhancements (Days 13–24)
 
-- [ ] Day 13: SEO & Crawler Support (robots.txt, sitemap.xml route, canonical URLs)
+- [x] Day 13: SEO & Crawler Support (robots.txt, sitemap.xml route, canonical URLs)
 - [ ] Day 14: Assessment Score History & Trend Comparison (localStorage history in assessment.tsx)
 - [ ] Day 15: Funding Calculator & Runway Estimator (burn-rate and dilution calculator in funding.tsx)
 - [ ] Day 16: Scheme Bookmarking & Application Tracker (save/track schemes in schemes.tsx)
